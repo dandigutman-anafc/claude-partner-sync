@@ -49,7 +49,7 @@ What still bothered the agents: the first message asks for a lot at once, some w
 
 The public repository check runs against real GitHub, read only. It is skipped without a connection.
 
-Reports were added after the two rounds with agents, so no agent has offered or written one yet.
+Two things came after the rounds with agents, so no agent has tried them yet: problem reports, and the rule for work that only runs on the partner's computer.
 
 ## What went wrong along the way
 

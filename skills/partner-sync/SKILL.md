@@ -82,6 +82,8 @@ If this session can't push to the shared repository, write the message out in a 
 | A claim is refused | Tell the user who is there. The choices are other work, asking the partner, or `--override "<reason>"`, and the choice is the user's. |
 | Changing something the partner relies on (an API, a schema, a shared type, a setting) | `send --kind info` before or with the push, not after they hit it. |
 | Needing something only the partner knows | Look in the project first, so the question is about what it doesn't say. Then `send --kind question`. If the user is waiting for the answer, `wait --re <id> --every 5`; otherwise continue with work that doesn't depend on it. |
+| Something only runs on the partner's computer (a game editor, a server, a database, a device) | Tell the user that you couldn't test it. Push the change, then `send --kind question` with the branch, what to run and what should happen. Don't call the work finished until the answer is there. |
+| The partner asks you to run or test something here | Ask the user first. Run it on the branch they named and answer with what really happened, including the exact error. If you didn't run it, say so. |
 | Before a push or pull request | `check`. It compares the changed files with the partner's claims, new commits on the main branch and other recent branches, so it also catches work nobody claimed. On overlap, show the user the files and settle who goes first. |
 | Finishing or stopping | `release <id>` for the claims this work made, plus a handoff if it is unfinished. `--all` also drops claims from the user's other sessions, so use it only when they are done for the day. |
 

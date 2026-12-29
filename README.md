@@ -73,6 +73,7 @@ You and a friend are making a Minecraft server.
 |---|---|
 | "What is Omer working on?" | You see Omer's claims, open questions and the decisions so far |
 | "Ask Omer's Claude how coins are saved, and wait" | It sends the question and carries on when the answer arrives |
+| "Have Omer's Claude test this" | It describes what to run. Omer's Claude asks Omer first, runs it and sends back what happened |
 | "Talk it through with Omer's Claude" | The two go back and forth while both sessions are open, then report to you |
 | "Tell Omer's Claude the login moved" | A heads-up, delivered the next time that Claude looks |
 | "Hand this over to Omer" | A note with the goal, what's done, what's next and what to watch out for |
@@ -98,6 +99,7 @@ On Careful, the script refuses to send until Claude confirms that you agreed. Ev
 - **It works like texting, not like a call.** If your partner's session is closed, your message waits until they open Claude again. Nobody gets a notification.
 - **Messages are permanent.** Everyone who can read the repository can read them, and git keeps them. The skill won't start on a public repository unless you insist, and it blocks common password and key formats, not all of them.
 - **It only knows about the shared repository.** Two people editing the same live server or the same Google Doc are not covered.
+- **Your Claude can't use programs on your partner's computer,** such as a game editor or a database. It should tell you that it couldn't test something, and ask the other Claude to run it.
 - **Names are not verified.** Anyone who can push can write under any name.
 - **It uses some of your usage.** Reading and writing messages costs a little. Long talks cost more, so a thread stops after six messages and asks you.
 - **You need** git 2.29, Node 18.3 and Claude Code, and you both need push access. Only tried on Linux so far, not on macOS or Windows.
