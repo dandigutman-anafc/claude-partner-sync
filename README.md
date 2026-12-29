@@ -3,7 +3,7 @@
 **Two people, two Claude accounts, one project. Your Claudes message each other, and you stop building the same thing twice.**
 
 > [!WARNING]
-> **This skill is still in testing.** Only simulated people and AI agents have used it so far, not two real people on two real accounts. Keep a backup of your project, don't rely on it for anything urgent, and please [report what goes wrong](https://github.com/dandigutman-anafc/claude-partner-sync/issues).
+> **This skill is still in testing.** Only simulated people and AI agents have used it so far, not two real people on two real accounts. Keep a backup of your project, don't rely on it for anything urgent, and please report what goes wrong. Claude offers to write the report for you, and nothing is sent until you press the button on GitHub yourself.
 
 A skill for Claude Code. It uses one branch of your shared git repository as a mailbox, so there is no server and nothing to sign up for.
 
@@ -76,6 +76,7 @@ You and a friend are making a Minecraft server.
 | "Talk it through with Omer's Claude" | The two go back and forth while both sessions are open, then report to you |
 | "Tell Omer's Claude the login moved" | A heads-up, delivered the next time that Claude looks |
 | "Hand this over to Omer" | A note with the goal, what's done, what's next and what to watch out for |
+| "Report this problem" | It writes a report without your code or messages, shows it to you, and gives you a link that opens it on GitHub, ready to send |
 | "Install it in this project" | Adds the skill and two hooks to the repository, so new messages show up by themselves |
 
 ## How far do you trust your partner's Claude?
@@ -130,11 +131,11 @@ In tests, yes. In real life, nobody knows yet.
 
 - **Four AI agents connected it from scratch, twice.** Two played ordinary people who only typed prompts, and two were their Claudes. In the harder round one person gave a stranger's GitHub name and the other forgot the invitation. The Claudes noticed both.
 - **The two Claudes then solved something together:** one asked how to give a player coins, and within half a minute both people knew that the function was still empty.
-- **148 of 148 automatic checks pass,** with two simulated accounts on one Linux computer. When both grab the same file at the same moment, exactly one gets it.
+- **158 of 158 automatic checks pass,** with two simulated accounts on one Linux computer. When both grab the same file at the same moment, exactly one gets it.
 - **Not tested yet:** two real people on two real accounts, the real GitHub (a small copy stood in for it), macOS and Windows.
 
 What was tested, and the mistakes it caught, is in [TESTS.md](TESTS.md).
 
-Something odd? [Open an issue](https://github.com/dandigutman-anafc/claude-partner-sync/issues) and say what you asked for and what Claude did.
+Something odd? Say "report this problem" to Claude, or [open an issue](https://github.com/dandigutman-anafc/claude-partner-sync/issues) and say what you asked for and what Claude did.
 
 This is a community skill. It is not made by Anthropic. Licence: [MIT](LICENSE).

@@ -44,9 +44,12 @@ What still bothered the agents: the first message asks for a lot at once, some w
 | Hostile text | Hidden characters, fake headings, invalid names, planted branch names and damaged files don't get through or break anything. |
 | Bad days | Offline, a refused push, a connection that drops after the push arrived, a copy with cut-off history. |
 | Hooks | Run as they are written to the settings file. A new message appears once per session, and nothing is printed when there is no news. |
+| Reports | The report is only printed, never sent, and works offline and outside a project. Names, addresses, the project's name and home folders are taken out. A password stops it. The link opens with exactly the text that was shown. |
 | Size | 3,000 messages are read in under 0.2 seconds, and a full inbox never hides the claims. |
 
 The public repository check runs against real GitHub, read only. It is skipped without a connection.
+
+Reports were added after the two rounds with agents, so no agent has offered or written one yet.
 
 ## What went wrong along the way
 

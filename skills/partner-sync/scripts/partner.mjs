@@ -15,8 +15,11 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
+const VERSION = '0.2.0';
+const PAGE = 'dandigutman-anafc/claude-partner-sync'; // where problems with this skill are reported
 const BRANCH = 'partner-sync';
 const KINDS = ['question', 'answer', 'info', 'handoff', 'blocker', 'decision'];
 const MAX_BODY = 4000;
@@ -239,6 +242,41 @@ function checkText(text, label = 'Message') {
   return t;
 }
 const bodyFrom = (positionals) => (positionals.length === 1 && positionals[0] === '-' ? fs.readFileSync(0, 'utf8') : positionals.join(' '));
+
+// A report is public, so take out the names and addresses this computer knows.
+// It cannot know them all, which is why the user reads the text before sending it.
+const COMMON = new Set(('test tests app src project code main repo work server web api home user root admin ubuntu claude partner '
+  + 'sync partner-sync git github gitlab node origin docs website game bot').split(' '));
+function scrub(text) {
+  const words = new Map();
+  const add = (v, as) => { const t = String(v ?? '').trim(); if (t.length > 1 && !COMMON.has(t.toLowerCase()) && !words.has(t)) words.set(t, as); };
+  const paths = (v, as) => { if (v && v.length > 3) { add(v, as); add(v.replace(/\//g, '\\'), as); } };
+  try {
+    const top = tryGit(['rev-parse', '--show-toplevel']);
+    if (top) {
+      paths(top, '<project>'); add(path.basename(top), '<project>');
+      for (const r of (tryGit(['remote']) ?? '').split('\n').filter(Boolean)) {
+        const m = (tryGit(['remote', 'get-url', r]) ?? '').match(/([^/:@]+)\/([^/]+?)(?:\.git)?\/?$/);
+        if (m) { add(`${m[1]}/${m[2]}`, '<repository>'); add(m[2], '<repository>'); add(m[1], '<owner>'); }
+        const tip = tryGit(['rev-parse', '--verify', '-q', `refs/remotes/${r}/${BRANCH}`]);
+        const me = whoami(false);
+        for (const n of tip ? new Set(loadEvents(tip).map((e) => e.from)) : []) add(n, n === me ? '<user>' : '<partner>');
+      }
+    }
+    add(tryGit(['config', '--get', 'user.name']), '<user>');
+  } catch { /* git may be the very thing that is broken */ }
+  paths(os.homedir(), '<home>');
+  try { add(os.userInfo().username, '<user>'); } catch { /* no account name */ }
+  let t = String(text)
+    .replace(/(?:https?:\/\/|ssh:\/\/|git@)[^\s"'<>)]+/gi, (u) => (u.includes(PAGE) ? u : '<address>'))
+    .replace(/[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+/g, '<email>');
+  for (const [w, as] of [...words].sort((a, b) => b[0].length - a[0].length)) {
+    const plain = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${plain}(?![\\p{L}\\p{N}_])`, 'giu'), as);
+  }
+  // Home folders carry a person's name, whoever's they are.
+  return t.replace(/(?:\/(?:home|Users)|[A-Za-z]:[\\/]Users)[\\/][^\s\\/:"'<>]+/g, '<home>');
+}
 
 function normPath(p) {
   let v = String(p).trim().replace(/\\/g, '/').replace(/\/+/g, '/');
@@ -620,6 +658,27 @@ const commands = {
     },
   },
 
+  report: {
+    anywhere: true, // things also go wrong before anything is set up
+    options: {},
+    run(_, [title0, ...rest]) {
+      const title = line(scrub(title0 ?? ''));
+      const text = clean(scrub(bodyFrom(rest))).trim();
+      if (!title || !text) stop('Use: report "<short title>" "<what was wanted, what happened, what was expected>" (or - to read stdin)');
+      if (title.length > 120 || text.length > MAX_BODY) stop(`Too long: a title has up to 120 characters, the text up to ${MAX_BODY}.`);
+      if (SECRETS.some((re) => re.test(`${title0}\n${text}`))) stop('This looks like it contains a password or a key. Reports are public, so take it out first.');
+      let gitVersion = 'unknown';
+      try { gitVersion = (tryGit(['--version']) ?? '').replace(/^git version /, '').split(' ')[0] || 'unknown'; } catch { /* git is missing */ }
+      const body = `${text}\n\n---\npartner-sync ${VERSION}, ${process.platform}, Node ${process.versions.node}, git ${gitVersion}`;
+      const blank = `https://github.com/${PAGE}/issues/new`;
+      const link = `${blank}?${new URLSearchParams({ title, body })}`;
+      console.log(`Nothing has been sent. This is the report, and it would be public:\n\nTITLE: ${title}\n\n${body}\n\n----------`);
+      console.log(link.length <= 7000
+        ? `Show the user the text above and this link. It opens GitHub with the report filled in; they read it and press the button themselves.\n${link}`
+        : `The text is too long for a link. Show it to the user. To send it, they open ${blank} and paste the title and the text.`);
+    },
+  },
+
   install: {
     options: { 'no-hooks': { type: 'boolean' } },
     run(o) {
@@ -755,7 +814,7 @@ function hookSync(newOnly) {
   } catch { /* stay out of the way */ }
 }
 
-const USAGE = `partner.mjs <command>
+const USAGE = `partner.mjs <command>      (partner-sync ${VERSION}, still in testing)
   init --me <name> [--remote <name>] [--readers-ok]   join the channel (first run creates it)
   trust [<name>] careful|normal|high            how far the user trusts them (saved locally, never sent)
   sync                                          inbox, claims, open questions, decisions
@@ -767,6 +826,7 @@ const USAGE = `partner.mjs <command>
   wait [--re <id>] [--minutes 9] [--every 20]   block until a reply or a new message arrives
   show <id> | decisions | log [--last 30]       one thread, every decision, or recent history
   install [--no-hooks]                          copy this skill and its hooks into the repository
+  report "<title>" "<text>" (or - for stdin)    prepare a problem report for GitHub; prints it, sends nothing
 Exit codes: 0 ok, 1 error, 2 not set up, 3 conflict or needs a person, 4 network or push refused, 5 wait timed out`;
 
 try {
@@ -775,11 +835,15 @@ try {
   if (!cmd) { console.log(USAGE); process.exitCode = name && !['help', '--help', '-h'].includes(name) ? 1 : 0; } else {
     let parsed;
     try { parsed = parseArgs({ args: rest, options: cmd.options, allowPositionals: true }); } catch (e) { stop(`${e.message}\n\n${USAGE}`); }
-    if (parsed.values.hook) { try { openRepo(); } catch { process.exit(0); } } else openRepo();
+    try { openRepo(); } catch (e) { if (parsed.values.hook) process.exit(0); if (!cmd.anywhere) throw e; }
     await cmd.run(parsed.values, parsed.positionals);
   }
 } catch (e) {
-  if (!(e instanceof Stop)) throw e;
-  console.error(e.message);
-  process.exitCode = e.code;
+  if (e instanceof Stop) { console.error(e.message); process.exitCode = e.code; } else {
+    let ask = true;
+    try { ask = tryGit(['config', '--get', 'partnersync.reports']) !== 'off'; } catch { /* git is missing */ }
+    console.error(e?.stack ?? String(e));
+    console.error(`\nThis is a fault in partner-sync ${VERSION} itself, not in the project.${ask ? ' Help the user first, then offer once to report it: see "Reporting a problem" in SKILL.md.' : ''}`);
+    process.exitCode = 1;
+  }
 }
